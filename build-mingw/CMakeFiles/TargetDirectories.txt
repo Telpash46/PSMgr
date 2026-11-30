@@ -1,5 +1,0 @@
-D:/coding/pmgr/PSMgr/passwdmgr-cpp/build-mingw/CMakeFiles/PassVault.dir
-D:/coding/pmgr/PSMgr/passwdmgr-cpp/build-mingw/CMakeFiles/edit_cache.dir
-D:/coding/pmgr/PSMgr/passwdmgr-cpp/build-mingw/CMakeFiles/rebuild_cache.dir
-D:/coding/pmgr/PSMgr/passwdmgr-cpp/build-mingw/CMakeFiles/PassVault_autogen_timestamp_deps.dir
-D:/coding/pmgr/PSMgr/passwdmgr-cpp/build-mingw/CMakeFiles/PassVault_autogen.dir
