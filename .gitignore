@@ -1,0 +1,8 @@
+build/
+out/
+cmake-build-*/
+.vs/
+node_modules/
+.env
+*.sqlite
+*.sqlite-journal

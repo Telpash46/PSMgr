@@ -1,0 +1,9 @@
+{
+  "name": "passvault",
+  "version-string": "1.0.0",
+  "description": "Qt 6 password manager with encrypted cloud sync",
+  "dependencies": [
+    "qt6",
+    "openssl"
+  ]
+}
