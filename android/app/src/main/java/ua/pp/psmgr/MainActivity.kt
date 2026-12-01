@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -66,7 +66,7 @@ import ua.pp.psmgr.data.VaultRepository
 
 private enum class Page { Welcome, Seed, Verify, Restore, Cloud, PinSetup, PinUnlock, Locked, Vault, Settings }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private lateinit var repository: VaultRepository
     private lateinit var pinUnlock: PinUnlock
     private lateinit var biometricUnlock: BiometricUnlock
