@@ -7,3 +7,5 @@ node_modules/
 *.sqlite
 *.sqlite-journal
 build-mingw/
+local.properties
+.gradle/
