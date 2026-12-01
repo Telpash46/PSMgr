@@ -55,9 +55,12 @@ jobs:
 
       - name: Smoke test app startup
         uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "1"
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
+          target: google_apis
           disable-animations: true
           script: |
             adb install android/app/build/outputs/apk/debug/app-debug.apk
