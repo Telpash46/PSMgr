@@ -4,6 +4,7 @@ cmake-build-*/
 .vs/
 node_modules/
 .env
+server/
 *.sqlite
 *.sqlite-journal
 build-mingw/
