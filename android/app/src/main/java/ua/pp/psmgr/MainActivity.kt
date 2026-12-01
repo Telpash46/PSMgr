@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.activity.compose.BackHandler
@@ -23,6 +24,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.material3.AlertDialog
@@ -57,6 +59,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
 import ua.pp.psmgr.data.AccountMeta
 import ua.pp.psmgr.data.BiometricUnlock
 import ua.pp.psmgr.data.Localizer
@@ -67,6 +71,11 @@ import ua.pp.psmgr.data.VaultRepository
 private enum class Page { Welcome, Seed, Verify, Restore, Cloud, PinSetup, PinUnlock, Locked, Vault, Settings }
 
 class MainActivity : FragmentActivity() {
+    companion object {
+        private const val CRASH_REPORT_FILE = "last-crash.txt"
+        private var crashReporterInstalled = false
+    }
+
     private lateinit var repository: VaultRepository
     private lateinit var pinUnlock: PinUnlock
     private lateinit var biometricUnlock: BiometricUnlock
@@ -83,6 +92,34 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        installCrashReporter()
+        val crashReportFile = File(filesDir, CRASH_REPORT_FILE)
+        if (crashReportFile.isFile) {
+            val crashReport = crashReportFile.readText()
+            setContent {
+                MaterialTheme {
+                    StartupCrashScreen(
+                        report = crashReport,
+                        onCopy = {
+                            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("PSMgr crash report", crashReport))
+                        },
+                        onRetry = {
+                            if (crashReportFile.delete()) recreate()
+                            else {
+                                Log.e("PSMgr", "Could not clear previous crash report")
+                                android.widget.Toast.makeText(
+                                    this,
+                                    "Could not clear the previous crash report.",
+                                    android.widget.Toast.LENGTH_LONG,
+                                ).show()
+                            }
+                        },
+                    )
+                }
+            }
+            return
+        }
         repository = VaultRepository(applicationContext)
         pinUnlock = PinUnlock(applicationContext)
         biometricUnlock = BiometricUnlock(applicationContext)
@@ -91,6 +128,32 @@ class MainActivity : FragmentActivity() {
             .getString("language", "system") ?: "system"
         lockAfterMinutes = getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("auto_lock", 5)
         setContent { PSMgrApp() }
+    }
+
+    @Synchronized
+    private fun installCrashReporter() {
+        if (crashReporterInstalled) return
+        val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val report = buildString {
+                    appendLine("PSMgr crash report")
+                    appendLine("Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
+                    appendLine()
+                    append(error.stackTraceToString().take(16_384))
+                }
+                File(filesDir, CRASH_REPORT_FILE).writeText(report)
+            } catch (writeError: IOException) {
+                Log.e("PSMgr", "Could not save crash report", writeError)
+            }
+            if (previousHandler != null) {
+                previousHandler.uncaughtException(thread, error)
+            } else {
+                android.os.Process.killProcess(android.os.Process.myPid())
+                kotlin.system.exitProcess(10)
+            }
+        }
+        crashReporterInstalled = true
     }
 
     override fun onUserInteraction() {
@@ -167,6 +230,27 @@ class MainActivity : FragmentActivity() {
             .setNegativeButtonText(tr("Отмена", "Cancel"))
             .build()
         prompt.authenticate(promptInfo, BiometricPrompt.CryptoObject(cipher))
+    }
+
+    @Composable
+    private fun StartupCrashScreen(report: String, onCopy: () -> Unit, onRetry: () -> Unit) {
+        var copied by remember { mutableStateOf(false) }
+        Column(
+            Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("PSMgr остановился / PSMgr stopped unexpectedly", style = MaterialTheme.typography.titleLarge)
+            Text("Отчёт хранится только на телефоне. Проверьте его перед отправкой: он содержит технические сведения.")
+            Button(onClick = { onCopy(); copied = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (copied) "Скопировано / Copied" else "Скопировать отчёт / Copy report")
+            }
+            OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                Text("Попробовать открыть снова / Try again")
+            }
+            SelectionContainer {
+                Text(report, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)

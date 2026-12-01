@@ -31,6 +31,9 @@ Actions tab. Download the `PSMgr-Android-debug` artifact from the completed run.
 The app requires Android 8.0 (API 26) or newer. It does not need a server-side
 change; it uses the same API as the desktop app.
 
+If the app crashes, reopen it to see a local diagnostic report. Copy the report
+from that screen and review it before sharing; it may contain technical details.
+
 ## Security notes
 
 The recovery phrase and master key are never written to the vault database.
