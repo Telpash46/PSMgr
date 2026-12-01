@@ -26,6 +26,7 @@ jobs:
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -53,22 +54,6 @@ jobs:
         working-directory: android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Smoke test app startup
-        uses: ReactiveCircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "1"
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          script: |
-            adb install android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -W -n ua.pp.psmgr/.MainActivity || true
-            sleep 5
-            adb logcat -d -s AndroidRuntime:E
-            adb shell pidof ua.pp.psmgr
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -76,3 +61,20 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Smoke test app startup
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "1"
+        with:
+          api-level: 34
+          arch: x86_64
+          target: aosp_atd
+          emulator-boot-timeout: 1200
+          disable-animations: true
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n ua.pp.psmgr/.MainActivity || true
+            sleep 5
+            adb logcat -d -s AndroidRuntime:E
+            adb shell pidof ua.pp.psmgr
