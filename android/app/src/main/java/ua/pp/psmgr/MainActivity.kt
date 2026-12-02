@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
@@ -87,7 +89,7 @@ class MainActivity : FragmentActivity() {
     private var lockAfterMinutes = 5
     private var securePageActive = false
     private var lockRunnable: Runnable? = null
-    private val lockHandler = android.os.Handler(mainLooper)
+    private val lockHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
